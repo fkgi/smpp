@@ -34,9 +34,11 @@ func metricsHandler(w http.ResponseWriter, r *http.Request) {
 	if len(binds) != 0 {
 		fmt.Fprintln(w, "# HELP roundrobin_bind_state Status of connection(down=0, active=1)")
 		fmt.Fprintln(w, "# TYPE roundrobin_bind_state gauge")
-		for _, b := range binds {
+		for i, b := range binds {
 			if b == nil || !b.IsActive() {
-				fmt.Fprintf(w, "roundrobin_bind_state{address=\"%s\"} 0\n", b.RemoteAddr())
+				if len(dsts) > i {
+					fmt.Fprintf(w, "roundrobin_bind_state{address=\"%s\"} 0\n", dsts[i])
+				}
 			} else if b.BindType != smpp.NilBind {
 				fmt.Fprintf(w, "roundrobin_bind_state{address=\"%s\"} 1\n", b.RemoteAddr())
 			}

@@ -16,6 +16,8 @@ import (
 	"github.com/fkgi/teldata"
 )
 
+var dsts []*net.TCPAddr
+
 func startClient() {
 	info := smpp.BindInfo{
 		Password:   os.Getenv("PASSWORD"),
@@ -54,7 +56,7 @@ func startClient() {
 		}
 	}
 
-	var dsts = []*net.TCPAddr{}
+	dsts = []*net.TCPAddr{}
 	for i := range 10 {
 		a := os.Getenv(fmt.Sprintf("PEER_ADDR%d", i))
 		if a == "" {
