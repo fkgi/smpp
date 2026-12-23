@@ -23,12 +23,16 @@ func init() {
 
 	smpp.TraceRxMessage = func(id smpp.CommandID, st smpp.StatusCode, seq uint32, body []byte, e error) {
 		traceMessage("Rx", id, st, seq, body, e)
-		count(id, st, true)
+		if id != 0 && e == nil {
+			count(id, st, true)
+		}
 	}
 
 	smpp.TraceTxMessage = func(id smpp.CommandID, st smpp.StatusCode, seq uint32, body []byte, e error) {
 		traceMessage("Tx", id, st, seq, body, e)
-		count(id, st, false)
+		if id != 0 && e == nil {
+			count(id, st, false)
+		}
 	}
 
 	smpp.BoundNotify = func(i smpp.BindInfo, a net.Addr) {

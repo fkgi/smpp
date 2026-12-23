@@ -110,7 +110,7 @@ func (c CommandID) String() string {
 	case DataSmResp:
 		return "data_sm_resp"
 	}
-	return "reserved"
+	return "unknown"
 }
 
 type StatusCode uint32

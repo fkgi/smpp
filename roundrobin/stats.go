@@ -81,7 +81,11 @@ func count(id smpp.CommandID, st smpp.StatusCode, rx bool) {
 	if m == nil {
 		m = map[string]uint64{}
 	}
-	m[st.String()] = m[st.String()] + 1
+	if id.IsRequest() {
+		m["request"] = m["request"] + 1
+	} else {
+		m[st.String()] = m[st.String()] + 1
+	}
 	mx[id.String()] = m
 
 	if rx {

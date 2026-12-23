@@ -71,11 +71,19 @@ func main() {
 	}
 
 	if getEnumEnv("VERBOSE", "no", "yes") == "no" {
-		smpp.TraceRxMessage = func(id smpp.CommandID, st smpp.StatusCode, _ uint32, _ []byte, _ error) {
-			count(id, st, true)
+		smpp.TraceRxMessage = func(id smpp.CommandID, st smpp.StatusCode, seq uint32, body []byte, e error) {
+			if e != nil {
+				traceMessage("Rx", id, st, seq, body, e)
+			} else if id != 0 {
+				count(id, st, true)
+			}
 		}
-		smpp.TraceTxMessage = func(id smpp.CommandID, st smpp.StatusCode, _ uint32, _ []byte, _ error) {
-			count(id, st, false)
+		smpp.TraceTxMessage = func(id smpp.CommandID, st smpp.StatusCode, seq uint32, body []byte, e error) {
+			if e != nil {
+				traceMessage("Tx", id, st, seq, body, e)
+			} else if id != 0 {
+				count(id, st, false)
+			}
 		}
 		dictionary.TraceTxHttpRequest = func(_ string, _ []byte, _ int, _ []byte, err error) {
 			if err != nil {
