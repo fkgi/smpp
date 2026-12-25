@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fkgi/teldata"
+	"github.com/fkgi/sms"
 )
 
 type PDU interface {
@@ -114,21 +114,27 @@ func writeCString(value []byte, buf *bytes.Buffer) {
 	buf.WriteByte(0x00)
 }
 
-func writeAddr(nai teldata.NatureOfAddress, np teldata.NumberingPlan, addr string, buf *bytes.Buffer) {
-	buf.WriteByte(byte(nai))
-	buf.WriteByte(byte(np))
-	writeCString([]byte(addr), buf)
+func writeAddr(addr sms.Address, buf *bytes.Buffer) {
+	buf.WriteByte(byte(addr.TON))
+	buf.WriteByte(byte(addr.NPI))
+	if addr.Addr != nil {
+		writeCString([]byte(addr.Addr.String()), buf)
+	} else {
+		writeCString([]byte{}, buf)
+	}
 }
 
-func readAddr(buf *bytes.Buffer) (teldata.NatureOfAddress, teldata.NumberingPlan, string, error) {
+func readAddr(buf *bytes.Buffer) (sms.Address, error) {
 	if nai, e := buf.ReadByte(); e != nil {
-		return 0, 0, "", e
+		return sms.Address{}, e
 	} else if np, e := buf.ReadByte(); e != nil {
-		return 0, 0, "", e
+		return sms.Address{}, e
 	} else if addr, e := readCString(buf); e != nil {
-		return 0, 0, "", e
+		return sms.Address{}, e
 	} else {
-		return teldata.NatureOfAddress(nai), teldata.NumberingPlan(np), addr, nil
+		a := sms.Address{TON: nai, NPI: np}
+		e = a.SetAddr(addr)
+		return a, e
 	}
 }
 

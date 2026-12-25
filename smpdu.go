@@ -7,18 +7,20 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fkgi/teldata"
+	"github.com/fkgi/sms"
 )
 
 type smPDU struct {
-	SvcType  string                  `json:"svc_type,omitempty"`
-	SrcTON   teldata.NatureOfAddress `json:"src_ton,omitempty"`
-	SrcNPI   teldata.NumberingPlan   `json:"src_npi,omitempty"`
-	SrcAddr  string                  `json:"src_addr,omitempty"`
-	DstTON   teldata.NatureOfAddress `json:"dst_ton"`
-	DstNPI   teldata.NumberingPlan   `json:"dst_npi"`
-	DstAddr  string                  `json:"dst_addr"`
-	EsmClass esmClass                `json:"esm_class"`
+	SvcType string      `json:"svc_type,omitempty"`
+	Src     sms.Address `json:"src,omitempty"`
+	//SrcTON   teldata.NatureOfAddress `json:"src_ton,omitempty"`
+	//SrcNPI   teldata.NumberingPlan   `json:"src_npi,omitempty"`
+	//SrcAddr  string                  `json:"src_addr,omitempty"`
+	Dst sms.Address `json:"dst,omitempty"`
+	//DstTON   teldata.NatureOfAddress `json:"dst_ton"`
+	//DstNPI   teldata.NumberingPlan   `json:"dst_npi"`
+	//DstAddr  string                  `json:"dst_addr"`
+	EsmClass esmClass `json:"esm_class"`
 
 	ProtocolId           byte               `json:"protocol_id"`
 	PriorityFlag         byte               `json:"priority_flag"`
@@ -38,12 +40,12 @@ func (d *smPDU) String() string {
 	buf := new(strings.Builder)
 	fmt.Fprintln(buf)
 	fmt.Fprintln(buf, Indent, "service_type           :", d.SvcType)
-	fmt.Fprintln(buf, Indent, "source_addr_ton        :", d.SrcTON)
-	fmt.Fprintln(buf, Indent, "source_addr_npi        :", d.SrcNPI)
-	fmt.Fprintln(buf, Indent, "source_addr            :", d.SrcAddr)
-	fmt.Fprintln(buf, Indent, "dest_addr_ton          :", d.DstTON)
-	fmt.Fprintln(buf, Indent, "dest_addr_npi          :", d.DstNPI)
-	fmt.Fprintln(buf, Indent, "destination_addr       :", d.DstAddr)
+	fmt.Fprintln(buf, Indent, "source_addr_ton        :", d.Src.TON)
+	fmt.Fprintln(buf, Indent, "source_addr_npi        :", d.Src.NPI)
+	fmt.Fprintln(buf, Indent, "source_addr            :", d.Src.Addr)
+	fmt.Fprintln(buf, Indent, "dest_addr_ton          :", d.Dst.TON)
+	fmt.Fprintln(buf, Indent, "dest_addr_npi          :", d.Dst.NPI)
+	fmt.Fprintln(buf, Indent, "destination_addr       :", d.Dst.Addr)
 	fmt.Fprintln(buf, Indent, "esm_class              :", d.EsmClass)
 	fmt.Fprintln(buf, Indent, "protocol_id            :", d.ProtocolId)
 	fmt.Fprintln(buf, Indent, "priority_flag          :", d.PriorityFlag)
@@ -62,8 +64,8 @@ func (d *smPDU) String() string {
 func (d *smPDU) Marshal(v byte) []byte {
 	w := new(bytes.Buffer)
 	writeCString([]byte(d.SvcType), w)
-	writeAddr(d.SrcTON, d.SrcNPI, d.SrcAddr, w)
-	writeAddr(d.DstTON, d.DstNPI, d.DstAddr, w)
+	writeAddr(d.Src, w)
+	writeAddr(d.Dst, w)
 	if len(d.ShortMessage.UDH) != 0 {
 		d.EsmClass.UDHI = true
 	}
@@ -91,8 +93,8 @@ func (d *smPDU) Unmarshal(data []byte) (e error) {
 	buf := bytes.NewBuffer(data)
 	var l byte
 	if d.SvcType, e = readCString(buf); e != nil {
-	} else if d.SrcTON, d.SrcNPI, d.SrcAddr, e = readAddr(buf); e != nil {
-	} else if d.DstTON, d.DstNPI, d.DstAddr, e = readAddr(buf); e != nil {
+	} else if d.Src, e = readAddr(buf); e != nil {
+	} else if d.Dst, e = readAddr(buf); e != nil {
 	} else if e = d.EsmClass.readFrom(buf); e != nil {
 	} else if d.ProtocolId, e = buf.ReadByte(); e != nil {
 	} else if d.PriorityFlag, e = buf.ReadByte(); e != nil {

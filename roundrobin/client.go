@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/fkgi/smpp"
-	"github.com/fkgi/teldata"
 )
 
 var dsts []*net.TCPAddr
@@ -41,8 +40,8 @@ func startClient() {
 		log.Fatalln("[ERROR]", "invalid NPI in ESME address:", e)
 	} else {
 		info.AddressRange = a[2]
-		info.TypeOfNumber = teldata.NatureOfAddress(t)
-		info.NumberingPlan = teldata.NumberingPlan(n)
+		info.TypeOfNumber = byte(t)
+		info.NumberingPlan = byte(n)
 	}
 
 	var localAddr *net.TCPAddr = nil

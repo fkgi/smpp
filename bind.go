@@ -5,8 +5,6 @@ import (
 	"errors"
 	"net"
 	"time"
-
-	"github.com/fkgi/teldata"
 )
 
 type bindtype int
@@ -37,8 +35,8 @@ type BindInfo struct {
 
 	Password      string
 	SystemType    string
-	TypeOfNumber  teldata.NatureOfAddress
-	NumberingPlan teldata.NumberingPlan
+	TypeOfNumber  byte
+	NumberingPlan byte
 	AddressRange  string
 
 	Metadata any

@@ -4,19 +4,17 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
-
-	"github.com/fkgi/teldata"
 )
 
 type bindReq struct {
 	cmd        CommandID
-	SystemID   string                  `json:"system_id"`
-	Password   string                  `json:"passsword"`
-	SystemType string                  `json:"system_type"`
-	Version    byte                    `json:"interface_version"`
-	AddrTON    teldata.NatureOfAddress `json:"addr_ton"`
-	AddrNPI    teldata.NumberingPlan   `json:"addr_npi"`
-	AddrRange  string                  `json:"address_range"`
+	SystemID   string `json:"system_id"`
+	Password   string `json:"passsword"`
+	SystemType string `json:"system_type"`
+	Version    byte   `json:"interface_version"`
+	AddrTON    byte   `json:"addr_ton"`
+	AddrNPI    byte   `json:"addr_npi"`
+	AddrRange  string `json:"address_range"`
 }
 
 func (d *bindReq) CommandID() CommandID { return d.cmd }
@@ -40,7 +38,9 @@ func (d *bindReq) Marshal(byte) []byte {
 	writeCString([]byte(d.Password), w)
 	writeCString([]byte(d.SystemType), w)
 	w.WriteByte(d.Version)
-	writeAddr(d.AddrTON, d.AddrNPI, d.AddrRange, w)
+	w.WriteByte(d.AddrTON)
+	w.WriteByte(d.AddrNPI)
+	writeCString([]byte(d.AddrRange), w)
 	return w.Bytes()
 }
 
@@ -50,8 +50,9 @@ func (d *bindReq) Unmarshal(data []byte) (e error) {
 	} else if d.Password, e = readCString(buf); e != nil {
 	} else if d.SystemType, e = readCString(buf); e != nil {
 	} else if d.Version, e = buf.ReadByte(); e != nil {
-	} else {
-		d.AddrTON, d.AddrNPI, d.AddrRange, e = readAddr(buf)
+	} else if d.AddrTON, e = buf.ReadByte(); e != nil {
+	} else if d.AddrNPI, e = buf.ReadByte(); e != nil {
+	} else if d.AddrRange, e = readCString(buf); e != nil {
 	}
 	return
 }
